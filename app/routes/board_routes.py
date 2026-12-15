@@ -19,3 +19,12 @@ def get_all_planets():
         boards_response.append(board.to_dict())
             
     return boards_response, 200
+
+@board_bp.post("")
+def create_new_board():
+    request_body = request.get_json()
+    new_board = Board.from_dict(request_body)
+
+    db.session.add(new_board)
+    db.session.commit()
+    return new_board.to_dict(), 201
