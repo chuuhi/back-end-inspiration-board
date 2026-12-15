@@ -6,3 +6,19 @@ class Board(db.Model):
     board_id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     title: Mapped[str]
     owner: Mapped[str]
+
+    def to_dict(self):
+        return dict(
+            id=self.board_id,
+            title=self.title,
+            owner=self.owner,
+        )
+
+    @classmethod
+    def from_dict(cls,board_data):
+        new_data = cls(
+            title=board_data["title"],
+            owner=board_data["owner"],
+
+        )
+        return new_data
