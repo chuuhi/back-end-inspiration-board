@@ -19,6 +19,5 @@ class Board(db.Model):
         new_data = cls(
             title=board_data["title"],
             owner=board_data["owner"],
-
         )
         return new_data
