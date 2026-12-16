@@ -1,6 +1,7 @@
 from flask import Flask
 from .db import db, migrate
 from .routes.board_routes import board_bp
+from .routes.card_routes import bp as cards_bp
 from .models.board import Board
 from .models.card import Card
 import os
@@ -29,5 +30,6 @@ def create_app(config=None):
     migrate.init_app(app, db)
     
     app.register_blueprint(board_bp)
+    app.register_blueprint(cards_bp)
 
     return app

@@ -20,4 +20,4 @@ class Board(db.Model):
             title=board_data["title"],
             owner=board_data["owner"],
         )
-        return new_data
+        return new_data 
