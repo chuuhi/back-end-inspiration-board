@@ -10,7 +10,7 @@ MAX_MESSAGE_LENGTH = 40
 bp = Blueprint("cards_bp", __name__)
 
 
-@bp.post("/board/<board_id>/cards")
+@bp.post("/boards/<board_id>/cards")
 def create_card(board_id):
     board = validate_model(Board, board_id)
 
@@ -30,7 +30,7 @@ def create_card(board_id):
     return new_card.to_dict(), 201
 
 
-@bp.get("/board/<board_id>/cards")
+@bp.get("/boards/<board_id>/cards")
 def get_cards_for_board(board_id):
     board = validate_model(Board, board_id)
 
