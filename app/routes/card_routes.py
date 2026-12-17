@@ -71,7 +71,7 @@ def upload_card_image(card_id):
 
     image = request.files.get("image")
     if not image or not image.mimetype.startswith("image/"):
-        return {"details": "An image file is required"}, 400
+        return {"messsage": "An image file is required"}, 400
 
     card.image_url = upload_image_to_s3(image, "cards")
     db.session.commit()

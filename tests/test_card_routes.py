@@ -94,7 +94,7 @@ def test_upload_card_image_no_file(client, one_card):
     response = client.post("/cards/1/image")
 
     assert response.status_code == 400
-    assert response.get_json() == {"details": "An image file is required"}
+    assert response.get_json() == {"message": "An image file is required"}
     assert db.session.get(Card, 1).image_url is None
 
 
@@ -105,7 +105,7 @@ def test_upload_card_image_not_an_image(client, one_card):
     )
 
     assert response.status_code == 400
-    assert response.get_json() == {"details": "An image file is required"}
+    assert response.get_json() == {"message": "An image file is required"}
     assert db.session.get(Card, 1).image_url is None
 
 
