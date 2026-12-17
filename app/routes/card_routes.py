@@ -6,7 +6,7 @@ from ..db import db
 
 MAX_MESSAGE_LENGTH = 40
 
-# No url_prefix: this file holds both /board/<board_id>/cards and /cards/<card_id>
+# No url_prefix: this file holds both /boards/<board_id>/cards and /cards/<card_id>
 bp = Blueprint("cards_bp", __name__)
 
 
