@@ -1,3 +1,5 @@
+from io import BytesIO
+
 from app.db import db
 from app.models.card import Card
 
@@ -11,6 +13,7 @@ def test_create_card(client, one_board):
         "message": "Keep going!",
         "likes_count": 0,
         "board_id": 1,
+        "image_url": None,
     }
 
     card = db.session.get(Card, 1)
@@ -64,6 +67,7 @@ def test_get_cards_for_board(client, one_card):
             "message": "You can do it!",
             "likes_count": 0,
             "board_id": 1,
+            "image_url": None,
         }
     ]
 
@@ -84,3 +88,40 @@ def test_like_card(client, one_card):
     assert response.status_code == 200
     assert response.get_json()["likes_count"] == 1
     assert db.session.get(Card, 1).likes_count == 1
+
+
+def test_upload_card_image_no_file(client, one_card):
+    response = client.post("/cards/1/image")
+
+    assert response.status_code == 400
+    assert response.get_json() == {"details": "An image file is required"}
+    assert db.session.get(Card, 1).image_url is None
+
+
+def test_upload_card_image_not_an_image(client, one_card):
+    response = client.post(
+        "/cards/1/image",
+        data={"image": (BytesIO(b"hello"), "notes.txt")},
+    )
+
+    assert response.status_code == 400
+    assert response.get_json() == {"details": "An image file is required"}
+    assert db.session.get(Card, 1).image_url is None
+
+
+def test_upload_card_image(client, one_card, monkeypatch):
+    # Replace the S3 upload with a fake so this test never contacts AWS
+    fake_url = "https://example.com/cards/cat.png"
+    monkeypatch.setattr(
+        "app.routes.card_routes.upload_image_to_s3",
+        lambda file, folder: fake_url,
+    )
+
+    response = client.post(
+        "/cards/1/image",
+        data={"image": (BytesIO(b"fake image"), "cat.png")},
+    )
+
+    assert response.status_code == 200
+    assert response.get_json()["image_url"] == fake_url
+    assert db.session.get(Card, 1).image_url == fake_url

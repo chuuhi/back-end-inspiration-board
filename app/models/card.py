@@ -8,6 +8,7 @@ class Card(db.Model):
     message: Mapped[str]
     likes_count: Mapped[int]
     board_id: Mapped[int] = mapped_column(ForeignKey("board.board_id"))
+    image_url: Mapped[str | None]
 
     def to_dict(self):
         return dict(
@@ -15,4 +16,5 @@ class Card(db.Model):
             message=self.message,
             likes_count=self.likes_count,
             board_id=self.board_id,
+            image_url=self.image_url,
         )
