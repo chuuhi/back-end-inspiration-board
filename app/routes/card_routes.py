@@ -4,6 +4,8 @@ from app.models.card import Card
 from .image_utilities import upload_image_to_s3
 from .route_utilities import validate_model
 from ..db import db
+import requests
+import os
 
 MAX_MESSAGE_LENGTH = 40
 
@@ -27,6 +29,7 @@ def create_card(board_id):
     new_card = Card(message=message, likes_count=0, board_id=board.board_id)
     db.session.add(new_card)
     db.session.commit()
+    send_message_to_slack(board_id)
 
     return new_card.to_dict(), 201
 
@@ -77,3 +80,34 @@ def upload_card_image(card_id):
     db.session.commit()
 
     return card.to_dict(), 200
+
+
+def send_message_to_slack(board_id):
+    board = validate_model(Board,board_id)
+
+    slack_token = os.environ.get('SLACK_TOKEN')
+    if not slack_token:
+        print("SLACK_TOKEN environment variable is missing!")
+        return
+    url = os.environ.get('SLACK_API_URL')
+    payload = {
+        "text": (f"Someone just added a card to board: {board.title}"),
+        "channel": "board-buddies"
+    }
+    headers = {
+        "Authorization": f"Bearer {slack_token}"
+    }
+    try:
+        response = requests.post(url, json=payload, headers=headers, timeout=10)
+        response.raise_for_status()
+    
+        response_data = response.json()
+        if response_data.get("ok"):
+            print("Message sent successfully!")
+        else:
+            print(f"Slack API Error: {response_data.get('error')}")
+
+    except requests.exceptions.RequestException as e:
+        print(f"HTTP Request failed: {e}")
+            
+    return Response(status=204, mimetype="application/json")
