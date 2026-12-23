@@ -74,7 +74,7 @@ def upload_card_image(card_id):
 
     image = request.files.get("image")
     if not image or not image.mimetype.startswith("image/"):
-        return {"messsage": "An image file is required"}, 400
+        return {"message": "An image file is required"}, 400
 
     card.image_url = upload_image_to_s3(image, "cards")
     db.session.commit()
@@ -100,7 +100,7 @@ def send_message_to_slack(board_id):
     try:
         response = requests.post(url, json=payload, headers=headers, timeout=10)
         response.raise_for_status()
-    
+
         response_data = response.json()
         if response_data.get("ok"):
             print("Message sent successfully!")
@@ -109,5 +109,5 @@ def send_message_to_slack(board_id):
 
     except requests.exceptions.RequestException as e:
         print(f"HTTP Request failed: {e}")
-            
+
     return Response(status=204, mimetype="application/json")
